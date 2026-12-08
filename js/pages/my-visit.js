@@ -33,8 +33,18 @@ export async function myVisit(el) {
       <div><dt>Account type</dt><dd>Demo patient</dd></div>
     </dl>
   </section>` : '';
+  const medicalSummary = email?.toLowerCase() === 'patient.demo@nexora.example' ? `
+    <section class="card patient-visit-profile" aria-labelledby="visit-medical">
+      <h2 id="visit-medical">My medical summary</h2>
+      <p>Fictional demo record. Do not use for care decisions.</p>
+      <dl>
+        <div><dt>Allergies</dt><dd>Latex</dd></div>
+        <div><dt>Medications</dt><dd>None listed in this demo record</dd></div>
+        <div><dt>Conditions</dt><dd>Seasonal allergies</dd></div>
+      </dl>
+    </section>` : '';
   const render = content => {
-    el.innerHTML = `<div class="patient-visit"><h1>My Visit</h1><div class="patient-visit-grid">${profile}${content}</div></div>`;
+    el.innerHTML = `<div class="patient-visit"><h1>My Visit</h1><div class="patient-visit-grid">${profile}${medicalSummary}${content}</div></div>`;
   };
   render('<p role="status">Loading your demo visit…</p>');
   try {
