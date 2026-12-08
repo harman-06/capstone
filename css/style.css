@@ -497,7 +497,8 @@ main .eyebrow { color:#d95b26; font-size:12px; letter-spacing:.12em; margin:0 0 
 .patient-visit-grid { display:grid; gap:1rem; }
 .patient-visit-grid .card { margin:0; background:var(--surface-solid); }
 .patient-visit-grid .patient-visit-appointment { background:#fff7ef; border-inline-start:4px solid var(--brand); }
-.patient-visit-appointment dl { display:flex; flex-wrap:wrap; gap:.5rem 2rem; }
+.patient-visit-appointment dl, .patient-visit-profile dl { display:flex; flex-wrap:wrap; gap:.5rem 2rem; }
+.patient-visit-profile dd { overflow-wrap:anywhere; }
 .patient-visit-date { font-size:clamp(1.25rem,3vw,1.75rem); font-weight:700; margin:.5rem 0 1rem; }
 .patient-visit-date span { display:block; font-size:.875rem; font-weight:400; color:var(--muted); }
 .patient-visit dt { font-weight:700; }
@@ -512,7 +513,7 @@ main .eyebrow { color:#d95b26; font-size:12px; letter-spacing:.12em; margin:0 0 
   body:has(.patient-visit) .patient-visit { position:absolute; inset:0; max-width:none; }
   .patient-visit .patient-visit-grid { display:block; }
   .patient-visit .card { break-inside:avoid; background:white; box-shadow:none; }
-  .patient-visit button { display:none; }
+  .patient-visit button, .patient-visit-profile { display:none; }
 }
 .ops-actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px; }
 .ops-actions .ops-link { margin:0; }

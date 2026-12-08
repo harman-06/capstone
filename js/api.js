@@ -6,6 +6,7 @@ let refreshPromise;
 const authListeners = new Set();
 const pendingOperations = new Map();
 export const isSignedIn = () => Boolean(auth);
+export const signedInEmail = () => auth?.email ?? null;
 export const isConfigured = () => Boolean(cfg.supabaseUrl && cfg.supabasePublishableKey);
 export const onAuthChange = callback => { authListeners.add(callback); return () => authListeners.delete(callback); };
 function notifyAuth() { pendingOperations.clear(); for (const callback of authListeners) callback(); }
@@ -28,6 +29,7 @@ async function authRequest(path, body, version) {
   if (version !== sessionVersion) throw new Error('Session changed. Sign in again.');
   if (!result.access_token || !result.refresh_token) throw new Error('Sign-in did not return a session');
   auth = { token: result.access_token, refresh: result.refresh_token,
+    email: result.user?.email ?? auth?.email ?? null,
     expires: Date.now() + result.expires_in * 1000 };
 }
 export async function signIn(email, password) {

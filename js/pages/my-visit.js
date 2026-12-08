@@ -1,4 +1,4 @@
-import { fetchMyVisit } from '../api.js';
+import { fetchMyVisit, signedInEmail } from '../api.js';
 import { workspace } from '../workspace.js';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,
@@ -25,15 +25,23 @@ function downloadVisit(start) {
 
 export async function myVisit(el) {
   const account = workspace;
-  el.innerHTML = '<h1>My Visit</h1><p role="status">Loading your demo visit…</p>';
+  const email = account?.kind === 'patient' ? signedInEmail() : null;
+  const profile = account?.kind === 'patient' ? `<section class="card patient-visit-profile" aria-labelledby="visit-profile">
+    <h2 id="visit-profile">My profile</h2>
+    <dl>${account.name ? `<div><dt>Name</dt><dd>${escapeHtml(account.name)}</dd></div>` : ''}
+      ${email ? `<div><dt>Sign-in email</dt><dd>${escapeHtml(email)}</dd></div>` : ''}
+      <div><dt>Account type</dt><dd>Demo patient</dd></div>
+    </dl>
+  </section>` : '';
+  const render = content => {
+    el.innerHTML = `<div class="patient-visit"><h1>My Visit</h1><div class="patient-visit-grid">${profile}${content}</div></div>`;
+  };
+  render('<p role="status">Loading your demo visit…</p>');
   try {
     const visit = await fetchMyVisit();
     if (workspace !== account || !el.isConnected || location.hash !== '#/my-health') return;
     if (!visit) {
-      el.innerHTML = `<div class="patient-visit"><h1>My Visit</h1>
-        ${account?.name ? `<p>Signed in as <strong>${escapeHtml(account.name)}</strong></p>` : ''}
-        <section class="card"><h2>No visit assigned</h2>
-          <p>Ask your demo coordinator to assign a fictional appointment to this account.</p></section></div>`;
+      render('<section class="card"><h2>No visit assigned</h2><p>Ask your demo coordinator to assign a fictional appointment to this account.</p></section>');
       return;
     }
     const start = new Date(visit.starts_at);
@@ -42,12 +50,10 @@ export async function myVisit(el) {
     }).format(start);
     const upcoming = start.getTime() > Date.now();
     const checklist = Array.isArray(visit.checklist) ? visit.checklist : [];
-    el.innerHTML = `<div class="patient-visit">
-      <h1>My Visit</h1>
-      <p class="muted">This visit is fictional and for demonstration only.</p>
-      <div class="patient-visit-grid">
+    render(`
         <section class="card patient-visit-appointment" aria-labelledby="visit-appointment">
           <h2 id="visit-appointment">${upcoming ? 'Upcoming appointment' : 'Past appointment'}</h2>
+          <p class="muted">Fictional appointment for demonstration only.</p>
           <p class="patient-visit-date"><time datetime="${escapeHtml(start.toISOString())}">${escapeHtml(when)}</time>
             <span>Edmonton time</span></p>
           <dl>
@@ -68,8 +74,7 @@ export async function myVisit(el) {
           : checklist.length ? `<ul>${checklist.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
           : '<p>No preparation items are listed for this visit.</p>'}
         </section>
-      </div>
-    </div>`;
+    `);
     const calendar = el.querySelector('[data-visit-calendar]');
     if (calendar) calendar.onclick = () => downloadVisit(start);
     el.querySelector('[data-visit-print]').onclick = () => window.print();
@@ -91,7 +96,7 @@ export async function myVisit(el) {
     }
   } catch (error) {
     if (workspace !== account || !el.isConnected || location.hash !== '#/my-health') return;
-    el.innerHTML = '<h1>My Visit</h1><p role="alert">Your demo visit could not be loaded.</p><button type="button" data-visit-retry>Retry</button>';
+    render('<section class="card"><h2>Appointment unavailable</h2><p role="alert">Your demo visit could not be loaded.</p><button type="button" data-visit-retry>Retry</button></section>');
     el.querySelector('[data-visit-retry]').onclick = () => myVisit(el);
   }
 }
