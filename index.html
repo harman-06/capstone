@@ -7,12 +7,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xBhRWssOjgWCCQBdaEcEB/Dk2GKp7ZCooxKubPW936s='; connect-src 'self' https://*.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora Health</title>
 <link rel="icon" type="image/png" href="nexora-logo.png">
-<link rel="stylesheet" href="css/style.css?v=20261112-shell">
+<link rel="stylesheet" href="css/style.css?v=20261207-patient">
 </head>
 <body class="signed-out">
 <!-- Top bar: menu toggle, brand, clock, notification bell, account menu (topbar.js) -->
@@ -80,6 +80,7 @@
 </div>
 <!-- config.js: public Supabase (backend model) URL + publishable key only, loaded before main.js needs it -->
 <script src="js/config.js"></script>
-<script type="module" src="js/main.js"></script>
+<script type="importmap">{"imports":{"./js/api.js":"./js/api.js?v=20261207-patient","./js/pages/my-visit.js":"./js/pages/my-visit.js?v=20261207-patient"}}</script>
+<script type="module" src="js/main.js?v=20261207-patient"></script>
 </body>
 </html>
