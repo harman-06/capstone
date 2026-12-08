@@ -6,10 +6,10 @@
   --surface:rgba(130, 136, 145, 0.22);   /* frosted grey cloud glass */
   --surface-solid:#e4e7ec;
   --topbar:rgba(255, 255, 255, 0.45);
-  --ink:#1b1d21;--muted:#4d525c;--brand:rgba(217, 91, 38, 0.85);--tint:rgba(217, 138, 43, 0.16);
+  --ink:#1b1d21;--muted:#4d525c;--brand:#8f350f;--tint:rgba(217, 138, 43, 0.16);
   --line:rgba(255, 255, 255, 0.45);
   --link:#d95b26;
-  --ok:#15803d;--warn:#d98a2b;--bad:#8c244a;
+  --ok:#15803d;--warn:#854200;--bad:#8c244a;
 
   --r:20px;                      
   --blur:18px;
