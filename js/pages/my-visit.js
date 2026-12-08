@@ -30,7 +30,10 @@ export async function myVisit(el) {
     const visit = await fetchMyVisit();
     if (workspace !== account || !el.isConnected || location.hash !== '#/my-health') return;
     if (!visit) {
-      el.innerHTML = '<h1>My Visit</h1><p>No demo visit is available.</p>';
+      el.innerHTML = `<div class="patient-visit"><h1>My Visit</h1>
+        ${account?.name ? `<p>Signed in as <strong>${escapeHtml(account.name)}</strong></p>` : ''}
+        <section class="card"><h2>No visit assigned</h2>
+          <p>Ask your demo coordinator to assign a fictional appointment to this account.</p></section></div>`;
       return;
     }
     const start = new Date(visit.starts_at);
@@ -43,12 +46,13 @@ export async function myVisit(el) {
       <h1>My Visit</h1>
       <p class="muted">This visit is fictional and for demonstration only.</p>
       <div class="patient-visit-grid">
-        <section class="card" aria-labelledby="visit-appointment">
+        <section class="card patient-visit-appointment" aria-labelledby="visit-appointment">
           <h2 id="visit-appointment">${upcoming ? 'Upcoming appointment' : 'Past appointment'}</h2>
+          <p class="patient-visit-date"><time datetime="${escapeHtml(start.toISOString())}">${escapeHtml(when)}</time>
+            <span>Edmonton time</span></p>
           <dl>
             ${account?.name ? `<div><dt>Patient</dt><dd>${escapeHtml(account.name)}</dd></div>` : ''}
             <div><dt>Clinic</dt><dd>${escapeHtml(visit.clinic)}</dd></div>
-            <div><dt>Date and time</dt><dd><time datetime="${escapeHtml(start.toISOString())}">${escapeHtml(when)}</time> <span>(Edmonton time)</span></dd></div>
           </dl>
           <div class="patient-visit-actions">
             ${upcoming ? '<button type="button" data-visit-calendar>Download calendar event</button>' : ''}
@@ -56,10 +60,10 @@ export async function myVisit(el) {
           </div>
         </section>
         <section class="card" aria-labelledby="visit-preparation">
-          <h2 id="visit-preparation">Preparation checklist</h2>
+          <h2 id="visit-preparation">${upcoming ? 'Before your visit' : 'Visit preparation notes'}</h2>
           ${checklist.length && upcoming ? `<p class="muted">Check items as you prepare. Checkmarks reset when you leave this page.</p>
           <ul class="patient-visit-checklist">${checklist.map(item => `<li><label><input type="checkbox" data-visit-check> <span>${escapeHtml(item)}</span></label></li>`).join('')}</ul>
-          <p role="status" data-visit-progress>0 of ${checklist.length} checked</p>
+          <p role="status" data-visit-progress>0 of ${checklist.length} preparation items checked</p>
           <button type="button" data-visit-reset disabled>Reset checklist</button>`
           : checklist.length ? `<ul>${checklist.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
           : '<p>No preparation items are listed for this visit.</p>'}
@@ -75,7 +79,7 @@ export async function myVisit(el) {
       const reset = el.querySelector('[data-visit-reset]');
       const update = () => {
         const count = checks.filter(item => item.checked).length;
-        progress.textContent = `${count} of ${checks.length} checked`;
+        progress.textContent = `${count} of ${checks.length} preparation items checked`;
         reset.disabled = count === 0;
       };
       for (const check of checks) check.onchange = update;

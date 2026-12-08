@@ -493,12 +493,15 @@ body:not(.signed-out) #database-controls { display:none !important; }
 /* Dashboard and account pages */
 main .eyebrow { color:#d95b26; font-size:12px; letter-spacing:.12em; margin:0 0 6px; }
 
-.patient-visit { max-width:64rem; }
-.patient-visit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem; }
+.patient-visit { max-width:52rem; }
+.patient-visit-grid { display:grid; gap:1rem; }
 .patient-visit-grid .card { margin:0; background:var(--surface-solid); }
+.patient-visit-grid .patient-visit-appointment { background:#fff7ef; border-inline-start:4px solid var(--brand); }
+.patient-visit-appointment dl { display:flex; flex-wrap:wrap; gap:.5rem 2rem; }
+.patient-visit-date { font-size:clamp(1.25rem,3vw,1.75rem); font-weight:700; margin:.5rem 0 1rem; }
+.patient-visit-date span { display:block; font-size:.875rem; font-weight:400; color:var(--muted); }
 .patient-visit dt { font-weight:700; }
 .patient-visit dd { margin:0 0 1rem; }
-.patient-visit dd time { font-variant-numeric:tabular-nums; }
 .patient-visit-checklist { list-style:none; padding:0; }
 .patient-visit-checklist label { display:flex; align-items:center; gap:.75rem; min-height:44px; padding-block:.25rem; cursor:pointer; }
 .patient-visit-checklist input { flex:none; width:1.25rem; height:1.25rem; margin:0; accent-color:var(--brand); }
