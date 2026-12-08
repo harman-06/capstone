@@ -77,10 +77,23 @@ async function databaseRequest(path, body) {
   if (!res.ok) {
     if (res.status === 401) {
       auth = null; ++sessionVersion; notifyAuth();
-      throw new Error('Session expired. Sign in again.');
+      throw new Error('Session expired (401). Sign in again.');
     }
-    if (res.status === 403) throw new Error('This account does not have permission for this action.');
-    if (res.status === 404) throw new Error('Database workflow is not enabled yet. Apply the reviewed workflow migrations first.');
+    if (res.status === 403) throw new Error('Permission denied (403). This account does not have permission for this action.');
+    if (res.status === 404) throw new Error('Workflow unavailable (404). Database workflow is not enabled yet. Apply the reviewed workflow migrations first.');
+    if (res.status === 409 && path === 'rpc/nh_api_submit_equipment_need') {
+      const conflict = await res.json().catch(() => null);
+      if (version !== sessionVersion) throw new Error('Session changed. Sign in again.');
+      if (conflict?.code === '23505' && conflict.message === 'Your unit already has a queued request for this source and category') {
+        const error = new Error('Request already queued (409). Your unit already has a queued request for this equipment from the selected source. Open Requests to follow the existing request.');
+        error.code = 'equipment_request_already_queued';
+        throw error;
+      }
+    }
+    if (res.status === 400) throw new Error('Invalid request (400). Check the values entered and try again.');
+    if (res.status === 409) throw new Error('Request conflict (409). Refresh the page and check the current status before retrying.');
+    if (res.status === 429) throw new Error('Too many requests (429). Wait a moment before trying again.');
+    if (res.status >= 500) throw new Error(`Database service error (${res.status}). Try again shortly.`);
     throw new Error(`Database request failed (${res.status}). Check the account permissions and request values.`);
   }
   const result = res.status === 204 ? null : await res.json();

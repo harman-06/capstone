@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 globalThis.window={NEXORA_CONFIG:{supabaseUrl:'https://demo.supabase.co',supabasePublishableKey:'sb_publishable_test'}};
 const api=await import('../js/api.js');
 const loginResponse=()=>({ok:true,json:async()=>({access_token:'session-token',refresh_token:'refresh-token',expires_in:3600})});
+test('duplicate equipment needs point staff to the existing queue entry', async () => {
+  globalThis.fetch = async url => url.includes('/auth/v1/token') ? loginResponse() : new Response(
+    JSON.stringify({code: '23505', message: 'Your unit already has a queued request for this source and category'}),
+    {status: 409}
+  );
+  await api.signIn('staff@example.test', 'test-only');
+  try {
+    await assert.rejects(
+      api.submitEquipmentNeed('EQ-source-category', 'Synthetic equipment shortage', '2030-01-02T12:00:00.000Z'),
+      /Open Requests to follow the existing request/
+    );
+  } finally {
+    await api.signOut();
+  }
+});
 test('workflow calls are authenticated POSTs with no caller-supplied actor',async()=>{
  const calls=[];
  globalThis.fetch=async(url,options)=>{calls.push({url,options});return url.includes('/auth/v1/token')?loginResponse():{ok:true,status:200,json:async()=>null};};

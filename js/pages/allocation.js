@@ -14,6 +14,7 @@ const priorityName = n => ({1:'Routine',2:'Time-sensitive',3:'Urgent — staff v
 export async function renderAllocationQueue(host, onAllocated) {
   if (!host) return;
   const route = globalThis.location?.hash;
+  const requestedId = new URLSearchParams(route?.split('?')[1]).get('request');
   host.innerHTML = '<p role="status">Loading allocation queue…</p>';
   try {
     const rows = await fetchAllocationQueue();
@@ -27,13 +28,18 @@ export async function renderAllocationQueue(host, onAllocated) {
         <p>${p.pool_enabled ? `Enabled · retain at least ${p.minimum_retained} available assets in the source unit.` : 'Allocation paused until an authorized coordinator confirms the source reserve.'}</p>
         <button type="button" data-pool-config="${i}">Set source reserve</button>
         <button type="button" data-allocate="${i}" ${p.pool_enabled ? '' : 'disabled'}>Allocate next eligible request</button></div>`).join('')}
-      ${rows.length ? `<table><thead><tr><th>Item / source</th><th>Destination</th><th>Priority</th><th>Queue / status</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr>
+      ${rows.length ? `<table><thead><tr><th>Item / source</th><th>Destination</th><th>Priority</th><th>Queue / status</th><th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${requestedId === r.id ? ' data-selected-request tabindex="-1" class="hl"' : ''}>
         <td>${escapeHtml(r.item)}<br>${escapeHtml(r.source_unit)}${r.reason ? `<br>${escapeHtml(r.reason)}` : ''}</td><td>${escapeHtml(r.destination_unit)}</td>
         <td>${escapeHtml(priorityName(r.priority))}${r.reviewed ? '' : ' · awaiting review'}${r.needed_by ? `<br>Required by ${escapeHtml(new Date(r.needed_by).toLocaleString())}` : ''}</td>
-        <td>${escapeHtml(r.transfer_status?.replaceAll('_',' ') ?? r.status)}${r.allocation_explanation ? `<br>${escapeHtml(r.allocation_explanation)}` : ''}${r.queue_position ? `<br>Position ${r.queue_position} · ${r.recent_allocations} allocations to unit in 24h` : r.status==='queued' && r.reviewed ? '<br>Eligibility needs recheck' : ''}<br>Requested ${escapeHtml(new Date(r.created_at).toLocaleString())}</td>
+        <td>${r.status === 'queued' && !r.reviewed ? 'Waiting for coordinator review<br>A coordinator from the source unit reviews the priority next.' : escapeHtml(r.transfer_status?.replaceAll('_',' ') ?? r.status)}${r.allocation_explanation ? `<br>${escapeHtml(r.allocation_explanation)}` : ''}${r.queue_position ? `<br>Position ${r.queue_position} · ${r.recent_allocations} allocations to unit in 24h` : r.status==='queued' && r.reviewed ? '<br>Eligibility needs recheck' : ''}<br>Requested ${escapeHtml(new Date(r.created_at).toLocaleString())}</td>
         <td><button type="button" data-request-history="${i}">History</button> ${r.can_review ? `<button type="button" data-review="${i}">Review priority</button>` : ''}${r.can_cancel ? `<button type="button" data-cancel="${i}">Cancel queued request</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p>No visible allocation requests. Use Request in live Inventory; zero-stock requests can wait here.</p>'}
       <p>Queue position can change when verified priorities or stock change. Already reserved assets are not automatically reassigned. Showing up to 200 visible requests; older history requires a future paginated view.</p>`;
     host.querySelector('[data-queue-refresh]').onclick = () => renderAllocationQueue(host, onAllocated);
+    const selected = requestedId && host.querySelector('[data-selected-request]');
+    if (selected) {
+      selected.focus({preventScroll: true});
+      selected.scrollIntoView({block: 'center'});
+    }
     const message = text => { const node=host.querySelector('[data-queue-message]'); if(node) node.textContent=text; };
     async function run(button, action, success) {
       if(button.disabled) return;
